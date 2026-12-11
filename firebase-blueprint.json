@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile stored at /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Optional student display name." },
+        "email": { "type": "string", "description": "Google account email address (private to owner)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject configured by the student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Subject display name (1-60 chars)." },
+        "iconName": { "type": "string", "description": "Material icon identifier." },
+        "colorHex": { "type": "string", "description": "Hex color string (#RRGGBB)." },
+        "description": { "type": "string", "description": "Optional subject notes or syllabus description." },
+        "weeklyGoalHours": { "type": "number", "description": "Weekly target study hours." },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"], "description": "Subject priority level." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "name", "iconName", "colorHex", "description", "weeklyGoalHours", "priority", "createdAt", "updatedAt"]
+    },
+    "StudySchedule": {
+      "title": "StudySchedule",
+      "description": "Planned single-date or recurring weekly study schedule entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "subjectId": { "type": "string", "description": "Referenced Subject document ID." },
+        "subjectName": { "type": "string", "description": "Denormalized subject name for fast notification display." },
+        "subjectColorHex": { "type": "string", "description": "Denormalized subject color hex." },
+        "dateString": { "type": "string", "description": "ISO date string YYYY-MM-DD for one-time schedules or anchor date." },
+        "weekdays": { "type": "array", "description": "ISO weekday numbers (1=Mon..7=Sun) for recurring schedules." },
+        "startMinuteOfDay": { "type": "integer", "description": "Start time in minutes since midnight (0..1439)." },
+        "endMinuteOfDay": { "type": "integer", "description": "End time in minutes since midnight (1..1440)." },
+        "reminderEnabled": { "type": "boolean", "description": "Whether notification reminder is enabled." },
+        "reminderOffsetMinutes": { "type": "integer", "description": "Minutes before start to trigger notification (0, 5, 10, 15)." },
+        "recurring": { "type": "boolean", "description": "True if weekly recurring across weekdays." },
+        "notes": { "type": "string", "description": "Optional study goal or chapter notes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "subjectId", "subjectName", "subjectColorHex", "dateString", "weekdays",
+        "startMinuteOfDay", "endMinuteOfDay", "reminderEnabled", "reminderOffsetMinutes",
+        "recurring", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "StudySession": {
+      "title": "StudySession",
+      "description": "Logged study session (completed, skipped, or in-progress) from schedule or timer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "scheduleId": { "type": "string", "description": "Linked StudySchedule document ID or empty string." },
+        "subjectId": { "type": "string", "description": "Referenced Subject document ID." },
+        "subjectName": { "type": "string", "description": "Denormalized subject name." },
+        "subjectColorHex": { "type": "string", "description": "Denormalized subject color hex." },
+        "dateString": { "type": "string", "description": "ISO date YYYY-MM-DD of the session." },
+        "plannedMinutes": { "type": "integer", "description": "Planned duration in minutes." },
+        "actualMinutes": { "type": "integer", "description": "Actual studied duration in minutes." },
+        "status": { "type": "string", "enum": ["IN_PROGRESS", "COMPLETED", "SKIPPED"], "description": "Session completion outcome." },
+        "startedAtMillis": { "type": "integer", "description": "Epoch millis when session started." },
+        "completedAtMillis": { "type": "integer", "description": "Epoch millis when session finished." },
+        "notes": { "type": "string", "description": "Optional session reflection notes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "scheduleId", "subjectId", "subjectName", "subjectColorHex",
+        "dateString", "plannedMinutes", "actualMinutes", "status",
+        "startedAtMillis", "completedAtMillis", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences for language, theme, reminders, and Pomodoro timer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "userName": { "type": "string", "description": "Preferred greeting name." },
+        "language": { "type": "string", "enum": ["BN", "EN"], "description": "App display language." },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"], "description": "Theme preference." },
+        "notificationsEnabled": { "type": "boolean", "description": "Global study reminders toggle." },
+        "defaultReminderOffsetMinutes": { "type": "integer", "description": "Default reminder lead time (0, 5, 10, 15)." },
+        "soundEnabled": { "type": "boolean", "description": "Reminder and timer completion sound toggle." },
+        "pomodoroStudyMinutes": { "type": "integer", "description": "Pomodoro focus minutes." },
+        "pomodoroShortBreakMinutes": { "type": "integer", "description": "Pomodoro short break minutes." },
+        "pomodoroLongBreakMinutes": { "type": "integer", "description": "Pomodoro long break minutes." },
+        "weekStartDay": { "type": "integer", "description": "ISO weekday number (1..7) starting the weekly view." },
+        "defaultsSeeded": { "type": "boolean", "description": "Whether initial default subjects have been seeded." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "userName", "language", "themeMode", "notificationsEnabled",
+        "defaultReminderOffsetMinutes", "soundEnabled", "pomodoroStudyMinutes",
+        "pomodoroShortBreakMinutes", "pomodoroLongBreakMinutes", "weekStartDay",
+        "defaultsSeeded", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile document."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "User's academic subjects."
+    },
+    "/users/{userId}/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/StudySchedule" },
+      "description": "User's planned and recurring study schedules."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "User's logged study sessions."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User's app preferences singleton document ('preferences')."
+    }
+  }
+}
